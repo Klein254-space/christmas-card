@@ -10,15 +10,15 @@ Built with plain HTML, CSS and JavaScript. One file, no build step, no dependenc
 
 ## Features
 
-- **Foldable card:** drag or swipe the cover to open and close it, with a 3D page turn. On phones the pages stack and fold open from the top.
-- **Write and decorate:** six card colours, three handwriting styles, and decorations you can drag, resize and rotate. You can also add your own words as stickers.
-- **Photo, voice note and music:** add a photo, record a voice note, paste a YouTube link or choose a song file.
-- **Virtual gift ideas:** pick who the card is for and the page suggests small gifts, like a coupon, a playlist or a promise.
-- **Opening moment:** a tree you light on the home page, confetti, a message that writes itself out, and *Silent Night* played with soft bells (made in the browser, no audio files).
-- **Share:** each card gets its own link, and "Save as image" exports the open card as a picture.
-- **Friendly to everyone:** works with a mouse, touch and keyboard, and respects reduced-motion settings.
+- Foldable card:drag or swipe the cover to open and close it, with a 3D page turn. On phones the pages stack and fold open from the top.
+- Write and decorate:six card colours, three handwriting styles, and decorations you can drag, resize and rotate. You can also add your own words as stickers.
+- Photo: add a photo, paste a YouTube link.
+- Virtual gift ideas:pick who the card is for and the page suggests small gifts, like a coupon, a playlist or a promise.
+- Opening moment:** a tree you light on the home page, confetti, a message that writes itself out, and *Silent Night* played with soft bells (made in the browser, no audio files).
+- Share: each card gets its own link, and "Save as image" exports the open card as a picture.
+- Friendly to everyone:** works with a mouse, touch and keyboard, and respects reduced-motion settings.
 
-## Try it
+ Try it
 
 Open `index.html` in a browser. That's all. (Link sharing needs the page to be hosted, see below.)
 
