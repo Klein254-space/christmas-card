@@ -239,7 +239,6 @@ input:focus,select:focus,textarea:focus{border-color:var(--gold);background:rgba
 .rowx{display:flex;gap:2cqw;flex-wrap:wrap;justify-content:center}
 .ytc{width:100%;padding:3cqw;border:0;border-radius:10px;background:rgba(0,0,0,.3);color:#fff;font:600 4cqw system-ui,sans-serif;cursor:pointer}
 .ytl{display:block;margin-top:1.4cqw;color:var(--ca);font:500 3.2cqw system-ui,sans-serif;text-align:center}
-.pg .ticket{margin:0;max-width:none;color:var(--ci);border-color:var(--cg);background:rgba(127,127,127,.14);font:600 4.4cqw/1.4 system-ui,sans-serif;padding:3cqw 4cqw}
 .emp{flex:1;display:grid;place-items:center;font-size:30cqw;filter:drop-shadow(0 4px 10px rgba(0,0,0,.3))}
 .mnote{margin:0;font:500 3cqw system-ui,sans-serif;opacity:.7;text-align:center}
 .dock{width:min(580px,100%);margin:22px auto 0;padding:20px;display:grid;gap:16px;border-radius:24px;background:var(--glass);backdrop-filter:blur(22px) saturate(160%);-webkit-backdrop-filter:blur(22px) saturate(160%);border:1px solid var(--glass-edge);text-align:left}
@@ -255,6 +254,15 @@ input:focus,select:focus,textarea:focus{border-color:var(--gold);background:rgba
 .book.drag{user-select:none;-webkit-user-select:none;cursor:grabbing}
 .book.drag .pg.l{opacity:0!important;transition:none!important}
 .book.drag .cover{opacity:1!important}
+.lay{position:absolute;top:0;z-index:3;pointer-events:none;container-type:inline-size}
+.lay.l{left:0;width:50%;height:100%}.lay.r{left:50%;width:50%;height:100%}
+.lay .stk{pointer-events:auto;cursor:grab;touch-action:none}
+.book:not(.edit) .lay .stk,.book:not(.opened) .lay .stk,.book.drag .lay .stk{pointer-events:none!important}
+.book:not(.opened) .lay.l,.book.drag .lay.l{opacity:0}
+.book.opened .lay.l{opacity:1;transition:opacity .3s linear 1.35s}
+.seg{display:flex;gap:8px;justify-content:center;margin-bottom:6px}
+.segb{padding:9px 16px;border-radius:999px;border:1px solid var(--glass-edge);background:rgba(255,255,255,.09);color:var(--cream);font:600 .85rem system-ui,sans-serif;cursor:pointer;transition:transform .12s ease-out}
+.segb:active{transform:scale(.95)}.segb[aria-pressed=true]{background:var(--gold);color:var(--ink)}
 .foldhint{margin:16px auto 0;text-align:center;color:var(--gold);font-size:.85rem;letter-spacing:.04em;opacity:0;transition:opacity .6s;min-height:1.4em}
 .foldhint.show{opacity:.9}
 .grab.nudge span{opacity:.9;animation:nudge 1.6s ease-in-out infinite}
@@ -272,6 +280,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--gold);background:rgba
  .cover{left:0;top:50%;width:100%;height:50%;transform-origin:center top}
  .book.opened .cover{transform:rotateX(180deg)}
  .face.card{border-radius:0 0 18px 18px}.face.back{transform:rotateX(180deg);border-radius:18px 18px 0 0}
+ .lay.l{left:0;top:0;width:100%;height:50%}.lay.r{left:0;top:50%;width:100%;height:50%}
  .grab{left:0;top:calc(50% - 14px);width:100%;height:28px}.grab span{width:46px;height:4px}
  .grab.nudge span{animation-name:nudgeY}
 }
@@ -293,6 +302,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--gold);background:rgba
 <div class="fly" aria-hidden="true"><span style="display:inline-block;transform:scaleX(-1)">🦌🦌🦌🛷</span></div>
 <div class="lights t" aria-hidden="true"></div><div class="lights b" aria-hidden="true"></div>
 
+<noscript style="position:relative;z-index:9;display:block;padding:24px;color:#fff;text-align:center">This card needs JavaScript to open. Please turn it on.</noscript>
 <main>
   <section class="screen on" id="home" aria-labelledby="t-home">
     <button class="tree" id="tree" type="button" aria-label="Light the Christmas tree">
@@ -336,7 +346,6 @@ input:focus,select:focus,textarea:focus{border-color:var(--gold);background:rgba
         <div class="dearrow"><span>Dear</span><input id="to" autocomplete="off" placeholder="their name" maxlength="40" aria-label="Their name"><span>,</span></div>
         <textarea id="note" maxlength="300" placeholder="Write from the heart…" aria-label="Your message"></textarea>
         <div class="dearrow end"><span>With love,</span><input id="from" autocomplete="off" placeholder="your name" maxlength="40" aria-label="Your name"></div>
-        <div class="layer" id="layer"></div>
       </div>
       <div class="pg card l edit" id="lp">
         <div class="sh">A little something</div>
@@ -344,16 +353,13 @@ input:focus,select:focus,textarea:focus{border-color:var(--gold);background:rgba
           <label class="addph edit-only" id="addph" for="photo">📷<br>Add a photo</label><input id="photo" type="file" accept="image/*" hidden>
           <figure class="pol" id="pol" hidden><img id="pimg" alt="Photo"><button class="rm edit-only" id="rmph" type="button" aria-label="Remove photo">✕</button></figure>
         </div>
-        <div class="rowx edit-only"><button type="button" class="mini" id="rec">🎙️ Record a voice note</button></div>
-        <audio id="vna" controls hidden></audio>
-        <div class="mrow edit-only"><input id="yt" placeholder="Paste a YouTube link" aria-label="YouTube link"><button type="button" class="mini" id="addyt">Add song</button></div>
-        <div class="rowx edit-only"><label class="mini" for="csong">🎵 or choose a song file</label><input id="csong" type="file" accept="audio/*" hidden><button type="button" class="mini" id="rmsong" hidden>✕ Remove song</button></div>
+        <div class="mrow edit-only"><input id="yt" placeholder="🎵 Paste a YouTube link" aria-label="YouTube link"><button type="button" class="mini" id="addyt">Add song</button></div>
+        <div class="rowx edit-only"><button type="button" class="mini" id="rmsong" hidden>✕ Remove song</button></div>
         <div id="player"></div>
-        <input class="edit-only" id="giftin" maxlength="120" placeholder="🎁 A virtual gift inside (optional)" aria-label="A virtual gift">
-        <div class="ticket" id="tk" hidden></div>
         <div class="emp" id="emp" hidden>🎄</div>
-        <p class="mnote edit-only" id="mnote">Photos and YouTube songs travel with the card. Voice notes and song files stay on this device for now.</p>
+        <p class="mnote edit-only" id="mnote">One photo and one YouTube song. Both travel with the card.</p>
       </div>
+      <div class="lay l" id="layL"></div><div class="lay r" id="layR"></div>
       <div class="cover" id="cover" role="button" tabindex="-1" aria-label="Open your Christmas card">
         <div class="face front card"><div class="big">🎄</div><div class="for">A Christmas card for</div><div class="nm" id="cvname"></div><div class="tap">Tap or swipe to open</div></div>
         <div class="face back card"></div>
@@ -364,10 +370,11 @@ input:focus,select:focus,textarea:focus{border-color:var(--gold);background:rgba
     <div class="dock editbar">
       <div class="themes" role="group" aria-label="Card colour"><button type="button" class="sw" data-th="green" aria-pressed="true" aria-label="Evergreen" style="background:#17604a"></button><button type="button" class="sw" data-th="red" aria-pressed="false" aria-label="Berry red" style="background:#b02e2e"></button><button type="button" class="sw" data-th="cream" aria-pressed="false" aria-label="Cream" style="background:#f3e6bd"></button><button type="button" class="sw" data-th="night" aria-pressed="false" aria-label="Midnight" style="background:#1b2a5e"></button><button type="button" class="sw" data-th="snow" aria-pressed="false" aria-label="Snow" style="background:#dce9f7"></button><button type="button" class="sw" data-th="gold" aria-pressed="false" aria-label="Gold foil" style="background:#d2a94a"></button></div>
       <div class="themes" role="group" aria-label="Handwriting"><button type="button" class="fc" data-f="0" aria-pressed="true" aria-label="Script handwriting" style="font-family:'Snell Roundhand','Segoe Script','Brush Script MT',cursive">Aa</button><button type="button" class="fc" data-f="1" aria-pressed="false" aria-label="Casual handwriting" style="font-family:'Bradley Hand','Marker Felt','Segoe Print',cursive">Aa</button><button type="button" class="fc" data-f="2" aria-pressed="false" aria-label="Serif italic" style="font-family:Georgia,serif;font-style:italic">Aa</button></div>
-      <div class="field"><label for="rel">They are my… <small>(tailors the gift ideas)</small></label>
+      <div class="field"><label for="rel">They are my… <small>(used if you leave the letter blank)</small></label>
         <select id="rel"><option value="">Someone special</option><option>Family member</option><option>Friend</option><option>Partner</option></select></div>
-      <div class="field"><label>Gift ideas, tap one</label><div class="tray" id="ideas"></div></div>
-      <div class="field"><label>Decorations, then drag them onto the letter</label><div class="tray" id="tray"></div></div>
+      <div class="field"><label>Decorate both pages: choose a page, tap a decoration, then drag it anywhere</label>
+        <div class="seg" role="group" aria-label="Add decorations to"><button type="button" class="segb" data-p="l" aria-pressed="false">◀ Left page</button><button type="button" class="segb" data-p="r" aria-pressed="true">Right page ▶</button></div>
+        <div class="tray" id="tray"></div></div>
       <div class="tb" id="tb" hidden><button type="button" id="smaller" aria-label="Smaller">−</button><button type="button" id="bigger" aria-label="Bigger">+</button><button type="button" id="rot" aria-label="Rotate">⟳</button></div>
       <div class="wordrow"><input id="words" maxlength="24" placeholder="Your own words, e.g. Joy to the world" aria-label="Your own words"><button type="button" class="btn ghost" id="addw">Add</button></div>
       <div class="err" id="e-to" style="text-align:center"></div>
@@ -498,13 +505,8 @@ input:focus,select:focus,textarea:focus{border-color:var(--gold);background:rgba
     'Someone special':'Some people make the world warmer just by being in it. You are one of them, and I wanted you to know.'};
   var THEMES={green:['#17604a','#0b2a1e','#e9d7a6','#fff4d8','#e9d7a6'],red:['#b02e2e','#5b1111','#f1d9a0','#fff1dc','#f6dfa6'],cream:['#fcf5df','#ecdcae','#a6823a','#3b2a13','#9a6f1f'],night:['#1b2a5e','#0a1130','#c9d6ff','#eef2ff','#ffe9a8'],snow:['#f4f9ff','#cfe0f3','#5b7fa8','#1c3555','#2c5d97'],gold:['#f1d98b','#8a6420','#fff3c8','#3a2606','#fff8e0']};
   var FONTS=['"Snell Roundhand","Segoe Script","Brush Script MT",cursive','"Bradley Hand","Marker Felt","Segoe Print",cursive','Georgia,serif'];
-  var IDEAS={
-   '':[['🎟️ A favour coupon','Coupon: one favour, no questions asked'],['🌟 A wish for you','My wish for you in 2027: peace, joy and good health'],['🎵 A song for you','A song I’d like you to hear, I’ll play it for you']],
-   'Family member':[['🍲 A home-cooked meal','Coupon: one home-cooked meal, made by me'],['🎶 A family playlist','A playlist of songs that remind me of home'],['📞 A call each week','My promise: one proper phone call every week in 2027']],
-   'Friend':[['📞 A catch-up call','Coupon: one long catch-up call, my treat'],['🎵 Songs for you','A playlist of songs that remind me of you'],['🗓️ A day out','My promise: a day out together in January, I’m planning it']],
-   'Partner':[['🍷 A date night','Coupon: a date night of your choice, no phones'],['🎙️ A voice note','A voice note from me, to open when you miss me'],['📖 Our best day','A memory: my favourite day with you, written out']]};
-  var S={theme:'green',font:0,st:[],img:'',yt:'',voice:'',song:'',gift:''},MAX=14,sel=null,selS=null,cur=null,mode='edit',opened=true,tok=0,pk='',typed=false;
-  var book=$('book'),scr=$('cardscr'),rp=$('rp'),lp=$('lp'),layer=$('layer');
+  var S={theme:'green',font:0,st:[],img:'',yt:''},MAX=14,sel=null,selS=null,cur=null,mode='edit',opened=true,tok=0,pk='',typed=false;
+  var book=$('book'),scr=$('cardscr'),rp=$('rp'),lp=$('lp'),layL=$('layL'),layR=$('layR'),addTo='r';
   function press(q,k,v){document.querySelectorAll(q).forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset[k]==v))})}
   var hintOn=false,hintTm=null;
   function hintCheck(){
@@ -527,13 +529,11 @@ input:focus,select:focus,textarea:focus{border-color:var(--gold);background:rgba
   function snapOnce(){book.classList.add('snap');void book.offsetWidth;setTimeout(function(){book.classList.remove('snap')},90)}
   function setMode(m){mode=m;opened=(m==='edit');select(null);tok++;paint();snapOnce()}
   function media(){
-    var v=$('vna'),any=S.img||S.voice||S.yt||S.song||S.gift;
+    var any=S.img||S.yt;
     $('pol').hidden=!S.img;if(S.img)$('pimg').src=S.img;$('addph').hidden=!!S.img;
     $('phbox').hidden=(mode==='view'&&!S.img);
-    v.hidden=!S.voice;if(S.voice){if(v.getAttribute('src')!==S.voice)v.src=S.voice}else v.removeAttribute('src');
-    var tk=$('tk');tk.hidden=!S.gift||mode==='edit';tk.textContent=S.gift?'🎁 '+S.gift:'';
     $('emp').hidden=!(mode==='view'&&!any);
-    $('rmsong').hidden=!(S.yt||S.song);
+    $('rmsong').hidden=!S.yt;
     player();
   }
   function player(){
@@ -545,22 +545,17 @@ input:focus,select:focus,textarea:focus{border-color:var(--gold);background:rgba
         f.style.cssText='width:100%;aspect-ratio:16/9;border:0;border-radius:10px';b.replaceWith(f)});
       var a=document.createElement('a');a.className='ytl';a.href='https://youtu.be/'+S.yt;a.target='_blank';a.rel='noopener';a.textContent='Open on YouTube ↗';
       p.appendChild(b);p.appendChild(a);
-    }else if(S.song){var au=document.createElement('audio');au.controls=true;au.src=S.song;p.appendChild(au)}
+    }
   }
   /* ideas, decorations */
-  function ideas(){var l=IDEAS[$('rel').value]||IDEAS[''];$('ideas').textContent='';
-    l.forEach(function(i){var b=document.createElement('button');b.type='button';b.className='idea';b.textContent=i[0];
-      b.addEventListener('click',function(){$('giftin').value=i[1];S.gift=i[1];media()});$('ideas').appendChild(b)})}
-  ideas();$('rel').addEventListener('change',ideas);
-  $('giftin').addEventListener('input',function(){S.gift=$('giftin').value.trim()});
   ['🎄','⭐','🔔','🎅','⛄','🦌','🎁','🕯️','🍬','❄️','🧦','🌟'].forEach(function(e){
     var b=document.createElement('button');b.type='button';b.className='chip';b.textContent=e;b.setAttribute('aria-label','Add decoration '+e);
     b.addEventListener('click',function(){add(e)});$('tray').appendChild(b)});
   function select(el,s){if(sel)sel.classList.remove('sel');sel=el||null;selS=s||null;if(el)el.classList.add('sel');$('tb').hidden=!el}
   function add(e,txt){
     if(S.st.length>=MAX)return;
-    var s={e:e,t:!!txt,x:.25+Math.random()*.5,y:.3+Math.random()*.45,r:Math.round(Math.random()*30-15),z:1};
-    S.st.push(s);var el=mk(s);layer.appendChild(el);select(el,s);
+    var s={e:e,t:!!txt,x:.25+Math.random()*.5,y:.3+Math.random()*.45,r:Math.round(Math.random()*30-15),z:1,p:addTo};
+    S.st.push(s);var el=mk(s);(s.p==='l'?layL:layR).appendChild(el);select(el,s);
     if(navigator.vibrate)try{navigator.vibrate(8)}catch(_){}
   }
   $('addw').addEventListener('click',function(){var v=$('words').value.trim();if(v){add(v,true);$('words').value=''}});
@@ -568,6 +563,11 @@ input:focus,select:focus,textarea:focus{border-color:var(--gold);background:rgba
   $('bigger').addEventListener('click',function(){tweak(function(s){s.z=Math.min(2.6,s.z*1.15)})});
   $('smaller').addEventListener('click',function(){tweak(function(s){s.z=Math.max(.5,s.z/1.15)})});
   $('rot').addEventListener('click',function(){tweak(function(s){s.r=(s.r+15)%360})});
+  function setAdd(p){addTo=p;press('.segb','p',p)}
+  document.querySelectorAll('.segb').forEach(function(b){b.addEventListener('click',function(){setAdd(b.dataset.p)})});
+  lp.addEventListener('pointerdown',function(){if(mode==='edit')setAdd('l')});
+  rp.addEventListener('pointerdown',function(){if(mode==='edit')setAdd('r')});
+  function pgRect(p){return(p==='l'?lp:rp).getBoundingClientRect()}
   function mk(s){
     var el=document.createElement('div');el.className='stk pop'+(s.t?' txt':'');el.appendChild(document.createTextNode(s.e));
     el.style.left=s.x*100+'%';el.style.top=s.y*100+'%';el.style.setProperty('--r',s.r+'deg');el.style.setProperty('--z',s.z||1);
@@ -578,12 +578,18 @@ input:focus,select:focus,textarea:focus{border-color:var(--gold);background:rgba
     el.addEventListener('animationend',function(){el.classList.remove('pop')});
     el.addEventListener('pointerdown',function(ev){
       if(mode!=='edit'||ev.target===x)return;ev.preventDefault();el.setPointerCapture(ev.pointerId);select(el,s);
-      var r=rp.getBoundingClientRect(),ox=ev.clientX-(r.left+s.x*r.width),oy=ev.clientY-(r.top+s.y*r.height);
+      var r=pgRect(s.p),ox=ev.clientX-(r.left+s.x*r.width),oy=ev.clientY-(r.top+s.y*r.height);
       el.classList.add('drag');
-      function mv(m){var q=rp.getBoundingClientRect();
-        s.x=Math.max(.04,Math.min(.96,(m.clientX-ox-q.left)/q.width));s.y=Math.max(.04,Math.min(.96,(m.clientY-oy-q.top)/q.height));
-        el.style.left=s.x*100+'%';el.style.top=s.y*100+'%'}
-      function up(){el.classList.remove('drag');el.removeEventListener('pointermove',mv);el.removeEventListener('pointerup',up);el.removeEventListener('pointercancel',up)}
+      function mv(m){var q=pgRect(s.p),b=book.getBoundingClientRect();
+        var fx=(m.clientX-ox-q.left)/q.width,fy=(m.clientY-oy-q.top)/q.height;
+        el.style.left=Math.max(-.5,Math.min(1.5,fx))*100+'%';el.style.top=Math.max(-.5,Math.min(1.5,fy))*100+'%';
+        el._last=[m.clientX-ox,m.clientY-oy]}
+      function up(){
+        if(el._last){var b=book.getBoundingClientRect(),cx=el._last[0],cy=el._last[1],onL=desk()?(cx<b.left+b.width/2):(cy<b.top+b.height/2),np=onL?'l':'r',q=pgRect(np);
+          s.x=Math.max(.04,Math.min(.96,(cx-q.left)/q.width));s.y=Math.max(.04,Math.min(.96,(cy-q.top)/q.height));
+          if(np!==s.p){s.p=np;(np==='l'?layL:layR).appendChild(el)}
+          el.style.left=s.x*100+'%';el.style.top=s.y*100+'%';el._last=null;setAdd(np)}
+        el.classList.remove('drag');el.removeEventListener('pointermove',mv);el.removeEventListener('pointerup',up);el.removeEventListener('pointercancel',up)}
       el.addEventListener('pointermove',mv);el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);
     });
     return el;
@@ -601,41 +607,21 @@ input:focus,select:focus,textarea:focus{border-color:var(--gold);background:rgba
     r.readAsDataURL(f);e.target.value='';
   });
   $('rmph').addEventListener('click',function(){S.img='';media()});
-  var rec={mr:null,tm:null,busy:false};
-  $('rec').addEventListener('click',function(){
-    if(rec.busy)return;
-    if(rec.mr&&rec.mr.state==='recording'){rec.mr.stop();return}
-    if(!navigator.mediaDevices||!window.MediaRecorder){$('mnote').textContent='Recording isn’t available in this browser.';return}
-    rec.busy=true;$('mnote').textContent='Starting microphone…';
-    navigator.mediaDevices.getUserMedia({audio:true}).then(function(st){
-      rec.busy=false;var ch=[];rec.mr=new MediaRecorder(st);
-      rec.mr.ondataavailable=function(e){if(e.data.size)ch.push(e.data)};
-      rec.mr.onstop=function(){st.getTracks().forEach(function(k){k.stop()});clearTimeout(rec.tm);
-        S.voiceBlob=new Blob(ch,{type:rec.mr.mimeType||'audio/webm'});S.voice=URL.createObjectURL(S.voiceBlob);
-        $('rec').textContent='🎙️ Re-record voice note';$('mnote').textContent=CL.url?'Voice note saved ✓ It travels with the card.':'Voice note saved ✓ It plays on this device.';media()};
-      rec.mr.start();$('rec').textContent='⏹ Stop recording';$('mnote').textContent='Recording… up to 30 seconds.';
-      rec.tm=setTimeout(function(){if(rec.mr.state==='recording')rec.mr.stop()},30000);
-    },function(){rec.busy=false;$('mnote').textContent='Couldn’t use the microphone. Check that the browser allowed it.'});
-  });
   function ytid(u){var m=String(u).match(/(?:youtu\.be\/|[?&]v=|embed\/|shorts\/)([A-Za-z0-9_-]{11})/);return m?m[1]:''}
   $('addyt').addEventListener('click',function(){var id=ytid($('yt').value);
     $('mnote').textContent=id?'Song added ✓ It travels with the card.':'That doesn’t look like a YouTube link.';
-    if(id){S.yt=id;S.song='';$('yt').value='';media()}});
-  $('csong').addEventListener('change',function(e){var f=e.target.files[0];if(!f)return;
-    if(CL.url&&f.size>12e6){$('mnote').textContent='That file is over 12 MB. Use a shorter clip or a YouTube link.';e.target.value='';return}
-    S.songBlob=f;S.song=URL.createObjectURL(f);S.yt='';
-    $('mnote').textContent=CL.url?'Song added ✓ It travels with the card.':'Song added ✓ It plays on this device.';media();e.target.value=''});
-  $('rmsong').addEventListener('click',function(){S.yt='';S.song='';S.songBlob=null;media()});
+    if(id){S.yt=id;$('yt').value='';media()}});
+  $('rmsong').addEventListener('click',function(){S.yt='';media()});
 
   /* load / collect / modes */
   function load(d){
-    $('to').value=d.to;$('from').value=d.from||'';$('note').value=d.msg;$('giftin').value=d.gift||'';
-    S.theme=d.theme;S.font=d.font||0;S.img=d.img||'';S.yt=d.yt||'';S.gift=d.gift||'';S.voice=d.voice||'';S.song=d.song||'';S.st=d.st;
-    layer.textContent='';S.st.forEach(function(s){var el=mk(s);el.classList.remove('pop');layer.appendChild(el)});
+    $('to').value=d.to;$('from').value=d.from||'';$('note').value=d.msg;
+    S.theme=d.theme;S.font=d.font||0;S.img=d.img||'';S.yt=d.yt||'';S.st=d.st;
+    layL.textContent='';layR.textContent='';S.st.forEach(function(s){var el=mk(s);el.classList.remove('pop');(s.p==='l'?layL:layR).appendChild(el)});
     press('.sw','th',S.theme);press('.fc','f',S.font);select(null);
   }
   function collect(){return{to:$('to').value.trim(),from:$('from').value.trim(),msg:$('note').value.trim()||lines[$('rel').value]||lines['Someone special'],
-    theme:S.theme,font:S.font,gift:S.gift,yt:S.yt,img:S.img,voice:S.voice,song:S.song,st:S.st}}
+    theme:S.theme,font:S.font,yt:S.yt,img:S.img,st:S.st}}
   function view(d){cur=d;typed=false;load(d);$('note').value='';go('cardscr');setMode('view')}
   $('prev').addEventListener('click',function(){
     var d=collect();$('e-to').textContent=d.to?'':'Add a name at the top of the letter.';
@@ -694,28 +680,20 @@ input:focus,select:focus,textarea:focus{border-color:var(--gold);background:rgba
   $('cover').addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();openCard()}});
   $('edit').addEventListener('click',function(){load(cur);setMode('edit');go('cardscr')});
   $('again').addEventListener('click',function(){
-    S.voiceBlob=null;S.songBlob=null;load({to:'',from:'',msg:'',gift:'',theme:'green',font:0,st:[]});$('rel').value='';ideas();
-    $('rec').textContent='🎙️ Record a voice note';$('mnote').textContent='';setMode('edit');go('cardscr');
+    load({to:'',from:'',msg:'',theme:'green',font:0,st:[]});$('rel').value='';
+    $('mnote').textContent='';setMode('edit');go('cardscr');
   });
 
   /* share code + save image */
   var CL={url:String((window.CARD_CLOUD&&window.CARD_CLOUD.url)||CARD_CLOUD_URL||'').replace(/\/$/,''),key:(window.CARD_CLOUD&&window.CARD_CLOUD.key)||CARD_CLOUD_KEY||''};
-  function ok(u){return(CL.url&&typeof u==='string'&&u.length<400&&u.indexOf(CL.url+'/storage/v1/object/public/media/')===0)?u:''}
   function rid(){var a='abcdefghjkmnpqrstuvwxyz23456789',r='';for(var i=0;i<10;i++)r+=a[Math.floor(Math.random()*a.length)];return r}
-  function ext(b){return((b.type||'audio/webm').split(';')[0].split('/')[1]||'bin').replace(/[^a-z0-9]/gi,'')}
-  async function up(id,name,blob){
-    var r=await fetch(CL.url+'/storage/v1/object/media/'+id+'/'+name,{method:'POST',headers:{apikey:CL.key,Authorization:'Bearer '+CL.key,'Content-Type':(blob.type||'application/octet-stream').split(';')[0]},body:blob});
-    if(!r.ok)throw new Error('upload '+r.status);return CL.url+'/storage/v1/object/public/media/'+id+'/'+name}
   async function cloudShare(d){
-    var id=rid(),v=d.voice,sg=d.song;
-    if(v&&S.voiceBlob&&v===S.voice)v=await up(id,'voice.'+ext(S.voiceBlob),S.voiceBlob);
-    if(sg&&S.songBlob&&sg===S.song)sg=await up(id,'song.'+ext(S.songBlob),S.songBlob);
-    var data={to:d.to,from:d.from,msg:d.msg,theme:d.theme,font:d.font,gift:d.gift,yt:d.yt,img:d.img,st:d.st,voice:ok(v),song:ok(sg)};
+    var id=rid(),data={to:d.to,from:d.from,msg:d.msg,theme:d.theme,font:d.font,yt:d.yt,img:d.img,st:d.st};
     var r=await fetch(CL.url+'/rest/v1/cards',{method:'POST',headers:{apikey:CL.key,Authorization:'Bearer '+CL.key,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify({id:id,data:data})});
-    if(!r.ok)throw new Error('save '+r.status);
+    if(!r.ok)throw new Error('HTTP '+r.status);
     return location.origin+location.pathname+'#id='+id;
   }
-  function enc(d){var o={to:d.to,from:d.from,msg:d.msg,theme:d.theme,font:d.font,gift:d.gift,yt:d.yt,img:d.img,st:d.st};
+  function enc(d,lite){var o={to:d.to,from:d.from,msg:d.msg,theme:d.theme,font:d.font,yt:d.yt,img:lite?'':d.img,st:d.st};
     return btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
   function dec(c){try{
     c=c.trim().replace(/^[\s\S]*[#?&]c=/,'').replace(/-/g,'+').replace(/_/g,'/');while(c.length%4)c+='=';
@@ -723,9 +701,9 @@ input:focus,select:focus,textarea:focus{border-color:var(--gold);background:rgba
   function clean(d){try{
     if(!d||typeof d.to!=='string'||!d.to||!THEMES[d.theme])return null;
     var n=function(v,a,b,f){v=+v;return isFinite(v)?Math.max(a,Math.min(b,v)):f};
-    return{to:d.to.slice(0,40),from:String(d.from||'').slice(0,40),msg:String(d.msg||'').slice(0,320),theme:d.theme,font:n(d.font,0,2,0),gift:String(d.gift||'').slice(0,120),
-      yt:/^[A-Za-z0-9_-]{11}$/.test(d.yt||'')?d.yt:'',voice:ok(d.voice),song:ok(d.song),img:(typeof d.img==='string'&&d.img.length<120000&&/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(d.img))?d.img:'',
-      st:(Array.isArray(d.st)?d.st:[]).slice(0,MAX).map(function(s){return{e:String(s.e||'').slice(0,26),t:!!s.t,x:n(s.x,.04,.96,.5),y:n(s.y,.04,.96,.5),r:n(s.r,-720,720,0),z:n(s.z,.5,2.6,1)}})};
+    return{to:d.to.slice(0,40),from:String(d.from||'').slice(0,40),msg:String(d.msg||'').slice(0,320),theme:d.theme,font:n(d.font,0,2,0),
+      yt:/^[A-Za-z0-9_-]{11}$/.test(d.yt||'')?d.yt:'',img:(typeof d.img==='string'&&d.img.length<120000&&/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(d.img))?d.img:'',
+      st:(Array.isArray(d.st)?d.st:[]).slice(0,MAX).map(function(s){return{e:String(s.e||'').slice(0,26),t:!!s.t,x:n(s.x,.04,.96,.5),y:n(s.y,.04,.96,.5),r:n(s.r,-720,720,0),z:n(s.z,.5,2.6,1),p:s.p==='l'?'l':'r'}})};
   }catch(_){return null}}
   $('codeform').addEventListener('submit',function(e){e.preventDefault();var d=dec($('codein').value);
     $('e-code').textContent=d?'':'That code doesn’t look right. Try pasting it again.';if(d)view(d)});
@@ -734,24 +712,27 @@ input:focus,select:focus,textarea:focus{border-color:var(--gold);background:rgba
   $('ovx').addEventListener('click',function(){ov.hidden=true});
   ov.addEventListener('click',function(e){if(e.target===ov)ov.hidden=true});
   addEventListener('keydown',function(e){if(e.key==='Escape')ov.hidden=true});
-  function showShare(val,label,note){
-    var w=document.createElement('div'),ta=document.createElement('textarea'),b=document.createElement('button'),p=document.createElement('p');
-    ta.readOnly=true;ta.value=val;b.className='btn';b.type='button';b.textContent=label;b.style.marginTop='14px';p.textContent=note;
-    b.addEventListener('click',function(){ta.select();var okc=false;try{okc=document.execCommand('copy')}catch(_){}
-      if(navigator.clipboard)navigator.clipboard.writeText(ta.value).then(function(){b.textContent='Copied ✓'},function(){b.textContent=okc?'Copied ✓':'Press and hold to copy'});else b.textContent=okc?'Copied ✓':'Press and hold to copy'});
-    w.appendChild(ta);w.appendChild(b);w.appendChild(p);modal('Share this card',w);ta.select();
+  function hosted(){return /^https?:$/.test(location.protocol)&&!/claude\.(ai|com)|claudeusercontent|anthropic/.test(location.hostname)}
+  function showShare(link,note){
+    var w=document.createElement('div'),ta=document.createElement('textarea'),p=document.createElement('p');
+    ta.readOnly=true;ta.value=link;ta.style.minHeight='84px';w.appendChild(ta);
+    function btn(label,primary,fn){var b=document.createElement('button');b.type='button';b.className=primary?'btn':'btn ghost';b.textContent=label;b.style.cssText='margin-top:12px;width:100%';b.addEventListener('click',function(){fn(b)});w.appendChild(b)}
+    if(navigator.share)btn('Share…',true,function(){navigator.share({title:'A Christmas card for you',text:'I made you a Christmas card 🎄 Tap to open it:',url:link}).catch(function(){})});
+    var wa=document.createElement('a');wa.className=navigator.share?'btn ghost':'btn';wa.href='https://wa.me/?text='+encodeURIComponent('I made you a Christmas card 🎄 Tap to open it: '+link);
+    wa.target='_blank';wa.rel='noopener';wa.textContent='Send on WhatsApp';wa.style.cssText='margin-top:12px;width:100%;text-decoration:none';w.appendChild(wa);
+    btn('Copy link',false,function(b){ta.select();var okc=false;try{okc=document.execCommand('copy')}catch(_){}
+      if(navigator.clipboard)navigator.clipboard.writeText(ta.value).then(function(){b.textContent='Copied ✓'},function(){b.textContent=okc?'Copied ✓':'Press and hold the link to copy'});else b.textContent=okc?'Copied ✓':'Press and hold the link to copy'});
+    p.textContent=note;w.appendChild(p);modal('Share this card',w);
   }
-  function codeShare(extra){
-    var hosted=/^https?:$/.test(location.protocol)&&!/claude\.(ai|com)|claudeusercontent|anthropic/.test(location.hostname);
-    var local=(cur.voice||cur.song)?'Your voice note and song file stay on this device. ':'';
-    showShare(hosted?location.origin+location.pathname+'#c='+enc(cur):enc(cur),hosted?'Copy link':'Copy code',(extra||'')+local+
-      (hosted?'Send this link to your friend. When they open it, the card is waiting for them.':'Send this code to your friend. They tap “I have a card code” and paste it. Once the page is hosted on its own address, this becomes a direct link.'));
+  function fallback(extra){
+    var link=hosted()?location.origin+location.pathname+'#c='+enc(cur,true):enc(cur,true);
+    showShare(link,(extra||'')+(cur.img?'Your photo is not included in this long link. ':'')+'For short links that also carry the photo, turn on the free link storage (see SETUP.md). '+(hosted()?'':'Open the page from its own web address to get a real link. '));
   }
   $('share').addEventListener('click',function(){
-    if(!CL.url){codeShare();return}
-    var w=document.createElement('p');w.textContent='Uploading your card…';modal('Share this card',w);
-    cloudShare(cur).then(function(link){showShare(link,'Copy link','Send this link. Your photo, song and voice note travel with it.')},
-      function(){codeShare('Couldn’t reach online storage, so here is a code instead. ')});
+    if(!CL.url){fallback('');return}
+    var w=document.createElement('p');w.textContent='Preparing your link…';modal('Share this card',w);
+    cloudShare(cur).then(function(link){showShare(link,'Anyone with this link can open your card.')},
+      function(err){fallback('Couldn’t reach the link storage ('+((err&&err.message)||'error')+'), so here is a long link instead. ')});
   });
   function wrapT(x,tx,px,py,mw,lh){var ws=tx.split(/\s+/),l='';for(var i=0;i<ws.length;i++){var u=l?l+' '+ws[i]:ws[i];if(x.measureText(u).width>mw&&l){x.fillText(l,px,py);py+=lh;l=ws[i]}else l=u}x.fillText(l,px,py)}
   function snapDraw(d,im){
@@ -765,8 +746,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--gold);background:rgba
     x.textAlign='center';x.fillStyle=T[4];x.font='84px '+F;x.fillText('A little something',PW/2,200);
     if(im&&im.naturalWidth){x.save();x.translate(PW/2,610);x.rotate(-.05);x.fillStyle='#fffdf7';x.fillRect(-310,-310,620,720);x.drawImage(im,-280,-280,560,560);x.restore()}
     else{x.font='300px system-ui,"Apple Color Emoji","Segoe UI Emoji",sans-serif';x.textBaseline='middle';x.fillText('🎄',PW/2,600);x.textBaseline='alphabetic'}
-    if(d.gift){x.textAlign='left';x.fillStyle=T[3];x.font='50px '+F;wrapT(x,'🎁 '+d.gift,140,1090,PW-280,66)}
-    d.st.forEach(function(s){var z=s.z||1;x.save();x.translate(PW+s.x*PW,s.y*H);x.rotate((s.r||0)*Math.PI/180);x.textAlign='center';x.textBaseline='middle';
+    d.st.forEach(function(s){var z=s.z||1;x.save();x.translate((s.p==='l'?0:PW)+s.x*PW,s.y*H);x.rotate((s.r||0)*Math.PI/180);x.textAlign='center';x.textBaseline='middle';
       if(s.t){x.font=(52*z)+'px '+F;var w=x.measureText(s.e).width+60*z;x.fillStyle='rgba(255,250,235,.93)';x.fillRect(-w/2,-46*z,w,92*z);x.fillStyle='#3b2a13';x.fillText(s.e,0,4)}
       else{x.font=(130*z)+'px system-ui,"Apple Color Emoji","Segoe UI Emoji",sans-serif';x.fillText(s.e,0,0)}
       x.restore()});
@@ -782,7 +762,6 @@ input:focus,select:focus,textarea:focus{border-color:var(--gold);background:rgba
     });
   });
   setMode('edit');
-  if(CL.url)$('mnote').textContent='Everything you add, photos, songs and voice notes, travels with the card.';
   var m0=location.hash+location.search,mid=m0.match(/[#?&]id=([a-z0-9]{6,20})/);
   if(/[#?&]c=/.test(m0)){var d0=dec(m0);if(d0)view(d0)}
   else if(mid&&CL.url){
