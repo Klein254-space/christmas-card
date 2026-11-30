@@ -681,12 +681,18 @@ input:focus,select:focus,textarea:focus{border-color:var(--gold);background:rgba
   });
 
   /* share code + save image */
+  function authH(){return CL.key.indexOf('eyJ')===0?{Authorization:'Bearer '+CL.key}:{}}
+  function why(e){var m=String((e&&e.message)||e||'');
+    if(/HTTP (401|403)/.test(m))return 'it rejected the key or the permissions are missing. Check the key in config.js and run supabase-setup.sql again';
+    if(/HTTP 404/.test(m))return 'the cards table was not found. Run supabase-setup.sql in Supabase';
+    if(/HTTP \d+/.test(m))return 'error '+m;
+    return 'the address could not be reached. Check the Project URL in config.js'}
   var CFU=(typeof CARD_CLOUD_URL!=='undefined'?CARD_CLOUD_URL:''),CFK=(typeof CARD_CLOUD_KEY!=='undefined'?CARD_CLOUD_KEY:'');
   var CL={url:String((window.CARD_CLOUD&&window.CARD_CLOUD.url)||CFU||'').replace(/\/$/,''),key:(window.CARD_CLOUD&&window.CARD_CLOUD.key)||CFK||''};
   function rid(){var a='abcdefghjkmnpqrstuvwxyz23456789',r='';for(var i=0;i<10;i++)r+=a[Math.floor(Math.random()*a.length)];return r}
   async function cloudShare(d){
     var id=rid(),data={to:d.to,from:d.from,msg:d.msg,theme:d.theme,font:d.font,yt:d.yt,img:d.img,st:d.st};
-    var r=await fetch(CL.url+'/rest/v1/cards',{method:'POST',headers:{apikey:CL.key,Authorization:'Bearer '+CL.key,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify({id:id,data:data})});
+    var r=await fetch(CL.url+'/rest/v1/cards',{method:'POST',headers:Object.assign({apikey:CL.key,'Content-Type':'application/json',Prefer:'return=minimal'},authH()),body:JSON.stringify({id:id,data:data})});
     if(!r.ok)throw new Error('HTTP '+r.status);
     return location.origin+location.pathname+'#id='+id;
   }
@@ -745,7 +751,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--gold);background:rgba
     if(!CL.url){fallback('');return}
     var w=document.createElement('p');w.textContent='Preparing your link…';modal('Share this card',w);
     cloudShare(cur).then(function(link){showShare(link,'Anyone with this link can open your card.')},
-      function(err){fallback('Couldn’t reach the link storage ('+((err&&err.message)||'error')+'), so here is a long link instead. ')});
+      function(err){fallback('Link storage did not work: '+why(err)+'. Here is the longer link for now. ')});
   });
   function wrapT(x,tx,px,py,mw,lh){var ws=tx.split(/\s+/),l='';for(var i=0;i<ws.length;i++){var u=l?l+' '+ws[i]:ws[i];if(x.measureText(u).width>mw&&l){x.fillText(l,px,py);py+=lh;l=ws[i]}else l=u}x.fillText(l,px,py)}
   function snapDraw(d,im){
@@ -778,7 +784,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--gold);background:rgba
   var m0=location.hash+location.search,mid=m0.match(/[#?&]id=([a-z0-9]{6,20})/);
   if(/[#?&]c=/.test(m0)){dec(m0).then(function(d0){if(d0)view(d0)})}
   else if(mid&&CL.url){
-    fetch(CL.url+'/rest/v1/cards?id=eq.'+mid[1]+'&select=data',{headers:{apikey:CL.key,Authorization:'Bearer '+CL.key}}).then(function(r){return r.json()})
+    fetch(CL.url+'/rest/v1/cards?id=eq.'+mid[1]+'&select=data',{headers:Object.assign({apikey:CL.key},authH())}).then(function(r){return r.json()})
       .then(function(rows){var d=rows&&rows[0]&&clean(rows[0].data);if(d)view(d);else $('cd').textContent='That card couldn’t be found.'})
       .catch(function(){$('cd').textContent='That card couldn’t be opened right now.'});
   }
