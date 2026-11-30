@@ -27,7 +27,7 @@ It is a static site, so any static host works.
 
 1. Push these files to a GitHub repository, with `index.html` at the top level.
 2. In Vercel choose *Add New → Project*, import the repository, set *Framework Preset* to **Other**, leave build settings empty, and deploy.
-3. In `index.html`, replace `YOUR-SITE.netlify.app` with your real address so the link preview picture works in WhatsApp and similar apps.
+3. In `index.html`, find the `og:image` line and set it to your real address so the link preview picture works in WhatsApp and similar apps.
 
 Netlify, GitHub Pages and Cloudflare Pages work the same way.
 
@@ -35,7 +35,7 @@ Netlify, GitHub Pages and Cloudflare Pages work the same way.
 
 | Setup | The link |
 |---|---|
-| **No setup** | A longer link (a few hundred characters) with the letter, decorations and YouTube song. The photo is not included. |
+| **No setup** | A compressed link of roughly 350 characters with the letter, decorations and YouTube song. The photo is not included. A link that carries a whole letter can't be much shorter than this. |
 | **With Supabase** (free) | A short link like `…/#id=abc123xyz9`. The photo is included. |
 
 ### Optional: short links that carry the photo
@@ -43,7 +43,7 @@ Netlify, GitHub Pages and Cloudflare Pages work the same way.
 1. Create a free project at [supabase.com](https://supabase.com).
 2. Open the SQL editor, paste the contents of `supabase-setup.sql`, and run it. This creates a small `cards` table.
 3. In *Project Settings → API*, copy the **Project URL** and the **anon public** key.
-4. In `index.html`, paste them into `CARD_CLOUD_URL` and `CARD_CLOUD_KEY`.
+4. In `config.js`, paste them into `CARD_CLOUD_URL` and `CARD_CLOUD_KEY`.
 
 > Only use the **anon public** key. Never put the `service_role` key in this file. The anon key is designed to be public, and the policies in `supabase-setup.sql` limit what it can do.
 
@@ -63,6 +63,7 @@ Everything lives in `index.html`:
 | File | Purpose |
 |---|---|
 | `index.html` | The whole app |
+| `config.js` | Two optional lines for the Supabase details |
 | `og.png` | Picture shown when the link is shared |
 | `apple-touch-icon.png` | Home-screen icon |
 | `supabase-setup.sql` | One-time database setup (optional) |

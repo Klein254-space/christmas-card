@@ -8,7 +8,7 @@
 <meta property="og:type" content="website">
 <meta property="og:title" content="You’ve been sent a Christmas card 🎄">
 <meta property="og:description" content="Tap to open it. A little something was made just for you.">
-<meta property="og:image" content="https://YOUR-SITE.netlify.app/og.png">
+<meta property="og:image" content="https://christmas-card-self.vercel.app/og.png">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#0b2a1e">
@@ -219,7 +219,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--gold);background:rgba
 .pg textarea{margin:3% 0;padding:4px;font-size:5.4cqw;line-height:1.55;resize:none;overflow:hidden}
 .pg .dearrow.end input{flex:0 1 55%}
 .pg.r input{pointer-events:auto}.pg:not(.edit) input,.pg:not(.edit) textarea{pointer-events:none}
-.pg.l{overflow-y:auto}
+.pg.l{overflow:hidden}
 .pg.l input{font:500 3.8cqw/1.3 system-ui,sans-serif}
 .card:not(.edit) .edit-only{display:none!important}
 .pg .hd{font-size:10cqw}
@@ -265,7 +265,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--gold);background:rgba
 .segb:active{transform:scale(.95)}.segb[aria-pressed=true]{background:var(--gold);color:var(--ink)}
 .foldhint{margin:16px auto 0;text-align:center;color:var(--gold);font-size:.85rem;letter-spacing:.04em;opacity:0;transition:opacity .6s;min-height:1.4em}
 .foldhint.show{opacity:.9}
-.grab.nudge span{opacity:.9;animation:nudge 1.6s ease-in-out infinite}
+.grab.nudge span{opacity:.9;animation:nudge 1.6s ease-in-out 3}
 @keyframes nudge{0%,100%{transform:translateX(0) scaleY(1)}30%{transform:translateX(-7px) scaleY(1.25)}70%{transform:translateX(7px) scaleY(1.25)}}
 @keyframes nudgeY{0%,100%{transform:translateY(0) scaleX(1)}30%{transform:translateY(-6px) scaleX(1.25)}70%{transform:translateY(6px) scaleX(1.25)}}
 .foldbar{text-align:center;margin-top:18px}.foldbar .btn{margin-top:0}
@@ -392,11 +392,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--gold);background:rgba
 
 <button class="mu" id="mu" type="button" aria-pressed="false" aria-label="Play music">♪</button>
 <div id="ov" hidden role="dialog" aria-modal="true" aria-labelledby="ovt"><div class="ovb"><h3 id="ovt"></h3><div id="ovc"></div><button class="btn ghost" id="ovx" type="button">Close</button></div></div>
-<script>
-  // ---- ONLINE STORAGE (optional, see SETUP.md): paste your Supabase details between the quotes ----
-  var CARD_CLOUD_URL="";
-  var CARD_CLOUD_KEY="";
-</script>
+<script src="config.js"></script>
 <script>
 (function(){
   var $=function(i){return document.getElementById(i)};
@@ -542,7 +538,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--gold);background:rgba
       var b=document.createElement('button');b.type='button';b.className='ytc';b.textContent='▶  Play our song';
       b.addEventListener('click',function(){var f=document.createElement('iframe');
         f.src='https://www.youtube-nocookie.com/embed/'+S.yt+'?autoplay=1&rel=0&playsinline=1';f.allow='autoplay; encrypted-media';f.title='Song';
-        f.style.cssText='width:100%;aspect-ratio:16/9;border:0;border-radius:10px';b.replaceWith(f)});
+        f.style.cssText='display:block;width:100%;height:30cqw;border:0;border-radius:10px';b.replaceWith(f)});
       var a=document.createElement('a');a.className='ytl';a.href='https://youtu.be/'+S.yt;a.target='_blank';a.rel='noopener';a.textContent='Open on YouTube ↗';
       p.appendChild(b);p.appendChild(a);
     }
@@ -685,7 +681,8 @@ input:focus,select:focus,textarea:focus{border-color:var(--gold);background:rgba
   });
 
   /* share code + save image */
-  var CL={url:String((window.CARD_CLOUD&&window.CARD_CLOUD.url)||CARD_CLOUD_URL||'').replace(/\/$/,''),key:(window.CARD_CLOUD&&window.CARD_CLOUD.key)||CARD_CLOUD_KEY||''};
+  var CFU=(typeof CARD_CLOUD_URL!=='undefined'?CARD_CLOUD_URL:''),CFK=(typeof CARD_CLOUD_KEY!=='undefined'?CARD_CLOUD_KEY:'');
+  var CL={url:String((window.CARD_CLOUD&&window.CARD_CLOUD.url)||CFU||'').replace(/\/$/,''),key:(window.CARD_CLOUD&&window.CARD_CLOUD.key)||CFK||''};
   function rid(){var a='abcdefghjkmnpqrstuvwxyz23456789',r='';for(var i=0;i<10;i++)r+=a[Math.floor(Math.random()*a.length)];return r}
   async function cloudShare(d){
     var id=rid(),data={to:d.to,from:d.from,msg:d.msg,theme:d.theme,font:d.font,yt:d.yt,img:d.img,st:d.st};
@@ -693,11 +690,25 @@ input:focus,select:focus,textarea:focus{border-color:var(--gold);background:rgba
     if(!r.ok)throw new Error('HTTP '+r.status);
     return location.origin+location.pathname+'#id='+id;
   }
-  function enc(d,lite){var o={to:d.to,from:d.from,msg:d.msg,theme:d.theme,font:d.font,yt:d.yt,img:lite?'':d.img,st:d.st};
-    return btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
-  function dec(c){try{
-    c=c.trim().replace(/^[\s\S]*[#?&]c=/,'').replace(/-/g,'+').replace(/_/g,'/');while(c.length%4)c+='=';
-    return clean(JSON.parse(decodeURIComponent(escape(atob(c)))))}catch(_){return null}}
+  function packCard(d,lite){return{t:d.to,f:d.from,m:d.msg,c:d.theme,n:d.font,y:d.yt,i:lite?'':d.img,
+    s:d.st.map(function(a){return[a.e,a.t?1:0,Math.round(a.x*1000)/1000,Math.round(a.y*1000)/1000,Math.round(a.r),Math.round(a.z*100)/100,a.p]})}}
+  function unpackCard(o){
+    if(o&&typeof o.t==='string'&&Array.isArray(o.s))return{to:o.t,from:o.f,msg:o.m,theme:o.c,font:o.n,yt:o.y,img:o.i,
+      st:o.s.map(function(a){return{e:a[0],t:!!a[1],x:a[2],y:a[3],r:a[4],z:a[5],p:a[6]}})};
+    return o}
+  function b64u(by){var t='';for(var i=0;i<by.length;i++)t+=String.fromCharCode(by[i]);return btoa(t).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
+  function unb64u(c){c=c.replace(/-/g,'+').replace(/_/g,'/');while(c.length%4)c+='=';var t=atob(c),a=new Uint8Array(t.length);for(var i=0;i<t.length;i++)a[i]=t.charCodeAt(i);return a}
+  async function squash(by,how){
+    var st=new (how==='c'?CompressionStream:DecompressionStream)('deflate-raw'),w=st.writable.getWriter();w.write(by);w.close();
+    return new Uint8Array(await new Response(st.readable).arrayBuffer())}
+  async function enc(d,lite){
+    var by=new TextEncoder().encode(JSON.stringify(packCard(d,lite)));
+    if(window.CompressionStream){try{return 'z.'+b64u(await squash(by,'c'))}catch(_){}}
+    return b64u(by)}
+  async function dec(c){try{
+    c=String(c).trim().replace(/^[\s\S]*[#?&]c=/,'');
+    var by=c.slice(0,2)==='z.'?await squash(unb64u(c.slice(2)),'d'):unb64u(c);
+    return clean(unpackCard(JSON.parse(new TextDecoder().decode(by))))}catch(_){return null}}
   function clean(d){try{
     if(!d||typeof d.to!=='string'||!d.to||!THEMES[d.theme])return null;
     var n=function(v,a,b,f){v=+v;return isFinite(v)?Math.max(a,Math.min(b,v)):f};
@@ -705,8 +716,8 @@ input:focus,select:focus,textarea:focus{border-color:var(--gold);background:rgba
       yt:/^[A-Za-z0-9_-]{11}$/.test(d.yt||'')?d.yt:'',img:(typeof d.img==='string'&&d.img.length<120000&&/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(d.img))?d.img:'',
       st:(Array.isArray(d.st)?d.st:[]).slice(0,MAX).map(function(s){return{e:String(s.e||'').slice(0,26),t:!!s.t,x:n(s.x,.04,.96,.5),y:n(s.y,.04,.96,.5),r:n(s.r,-720,720,0),z:n(s.z,.5,2.6,1),p:s.p==='l'?'l':'r'}})};
   }catch(_){return null}}
-  $('codeform').addEventListener('submit',function(e){e.preventDefault();var d=dec($('codein').value);
-    $('e-code').textContent=d?'':'That code doesn’t look right. Try pasting it again.';if(d)view(d)});
+  $('codeform').addEventListener('submit',function(e){e.preventDefault();
+    dec($('codein').value).then(function(d){$('e-code').textContent=d?'':'That code doesn’t look right. Try pasting it again.';if(d)view(d)})});
   var ov=$('ov');
   function modal(title,node){$('ovt').textContent=title;$('ovc').textContent='';$('ovc').appendChild(node);ov.hidden=false;$('ovx').focus()}
   $('ovx').addEventListener('click',function(){ov.hidden=true});
@@ -725,8 +736,10 @@ input:focus,select:focus,textarea:focus{border-color:var(--gold);background:rgba
     p.textContent=note;w.appendChild(p);modal('Share this card',w);
   }
   function fallback(extra){
-    var link=hosted()?location.origin+location.pathname+'#c='+enc(cur,true):enc(cur,true);
-    showShare(link,(extra||'')+(cur.img?'Your photo is not included in this long link. ':'')+'For short links that also carry the photo, turn on the free link storage (see SETUP.md). '+(hosted()?'':'Open the page from its own web address to get a real link. '));
+    enc(cur,true).then(function(code){
+      var link=hosted()?location.origin+location.pathname+'#c='+code:code;
+      showShare(link,(extra||'')+'This link is long because it carries your whole letter'+(cur.img?' (the photo is left out)':'')+'. For a short link, turn on the free link storage (SETUP.md, about 5 minutes). '+(hosted()?'':'Open the page from its own web address to get a real link. '));
+    });
   }
   $('share').addEventListener('click',function(){
     if(!CL.url){fallback('');return}
@@ -763,7 +776,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--gold);background:rgba
   });
   setMode('edit');
   var m0=location.hash+location.search,mid=m0.match(/[#?&]id=([a-z0-9]{6,20})/);
-  if(/[#?&]c=/.test(m0)){var d0=dec(m0);if(d0)view(d0)}
+  if(/[#?&]c=/.test(m0)){dec(m0).then(function(d0){if(d0)view(d0)})}
   else if(mid&&CL.url){
     fetch(CL.url+'/rest/v1/cards?id=eq.'+mid[1]+'&select=data',{headers:{apikey:CL.key,Authorization:'Bearer '+CL.key}}).then(function(r){return r.json()})
       .then(function(rows){var d=rows&&rows[0]&&clean(rows[0].data);if(d)view(d);else $('cd').textContent='That card couldn’t be found.'})
